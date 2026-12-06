@@ -1,0 +1,6 @@
+[
+  {"name":"1-cover.jpg","query":"?shot=cover&seed=1912"},
+  {"name":"2-census.jpg","query":"?shot=census&seed=1912"},
+  {"name":"3-cellar-flooded.jpg","query":"?shot=cellar&seed=4104"},
+  {"name":"4-debrief.jpg","query":"?shot=debrief&seed=1912"}
+]

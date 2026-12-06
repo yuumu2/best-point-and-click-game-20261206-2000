@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blackwater Watch</title>
+  <style>
+    :root { color-scheme: dark; background: #10171a; overflow: hidden; }
+    body { margin: 0; height: 100dvh; display: grid; place-items: center; }
+    main { position: relative; line-height: 0; }
+    canvas {
+      display: block; width: min(100vw, 160dvh, 1152px); height: auto;
+      box-shadow: 0 16px 90px #070e13; touch-action: manipulation;
+    }
+    .sr-only {
+      position: absolute; top: 0; left: 0; margin: 0;
+      width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="game" width="768" height="480" aria-label="Blackwater Watch point-and-click game" aria-describedby="controls">
+      Blackwater Watch requires a browser with Canvas support.
+    </canvas>
+    <p id="controls" class="sr-only">Keys 1 through 4 select a verb. R cycles recordings. C opens the census.</p>
+    <p id="status" class="sr-only" aria-live="polite"></p>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
