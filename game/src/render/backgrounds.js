@@ -1,5 +1,5 @@
 import { seededRandom } from '../state.js';
-import { ellipse, line, rect, shape, wash } from './palette.js';
+import { ellipse, label, line, rect, shape, wash } from './palette.js';
 
 function sky(ctx, random) {
   const dusk = ctx.createLinearGradient(0, 62, 0, 333);
@@ -50,10 +50,10 @@ function timber(ctx, x, y, width, height) {
   }
 }
 
-function hatch(ctx, x, y, w, h) {
+function hatch(ctx, x, y, w, h, knob = true) {
   rect(ctx, x, y, w, h, '#181c21', '#b17e55');
   for (let i = x + 8; i < x + w; i += 11) line(ctx, '#6b4c3d', 1, [i, y + 1], [i, y + h - 1]);
-  ellipse(ctx, x + w - 13, y + h * 0.55, 3, 3, '#e7ab61');
+  if (knob) ellipse(ctx, x + w - 13, y + h * 0.55, 3, 3, '#e7ab61');
 }
 
 function machine(ctx, x, y, w, h, color = '#426065') {
@@ -92,7 +92,10 @@ function bell(ctx, repaired) {
   ellipse(ctx, 369, 192, 43, 5, '#211b20');
   line(ctx, '#efbe7380', 2, [341, 172], [397, 171]);
   if (repaired) ellipse(ctx, 371, 204, 6, 8, '#ad793c', '#f1c078');
-  else line(ctx, '#edd0a2', 2, [367, 190], [373, 194], [370, 198]);
+  else {
+    shape(ctx, '#b27f46', [[364, 188], [374, 188], [373, 195], [365, 199]], '#402d24');
+    line(ctx, '#fff0bc', 2, [365, 198], [373, 194]);
+  }
 }
 
 function deck(ctx, state, random) {
@@ -114,7 +117,8 @@ function deck(ctx, state, random) {
   bell(ctx, state.flags.bell);
   timber(ctx, 54, 147, 11, 99);
   rect(ctx, 25, 138, 76, 43, '#a9875d', '#e0b670');
-  for (let i = 0; i < 5; i++) line(ctx, '#473f40', 1, [32, 148 + i * 5], [89 - i * 3, 148 + i * 5]);
+  label(ctx, 'CENSUS', 63, 151, { size: 9, align: 'center', weight: 700, color: '#211d23' });
+  for (let i = 0; i < 4; i++) line(ctx, '#473f40', 1, [32, 157 + i * 5], [89 - i * 3, 157 + i * 5]);
   machine(ctx, 70, 264, 94, 47, '#585e51');
   rect(ctx, 66, 259, 102, 9, '#8d7960', '#c99b68');
   rect(ctx, 109, 265, 13, 19, '#c69554', '#332a26');
@@ -124,10 +128,9 @@ function deck(ctx, state, random) {
   machine(ctx, 492, 283, 91, 25, '#52616a');
   wheel(ctx, 536, 279, 22, state.flags.steam || state.flags.thawed ? '#bc8d57' : '#a3bfc6');
   if (!state.flags.steam && !state.flags.thawed) {
-    for (let i = 0; i < 9; i++) {
-      const x = 514 + i * 5.4;
-      const y = 278 - (i % 3) * 3;
-      shape(ctx, '#c4e2de90', [[x, y], [x + 3, y - 3], [x + 1, y + 8]]);
+    for (const [x, y, drop] of [[516, 283, 8], [522, 296, 11], [532, 299, 13], [544, 298, 8], [551, 293, 10], [556, 281, 7]]) {
+      shape(ctx, '#acf1f3', [[x - 3, y], [x + 2, y - 1], [x + 2, y + 3], [x, y + drop]]);
+      line(ctx, '#ecffff', 0.8, [x, y], [x, y + drop - 2]);
     }
   }
   shape(ctx, '#25252a', [[246, 301], [313, 297], [323, 321], [237, 327]], '#967250');
@@ -179,7 +182,7 @@ function waiting(ctx, random, state) {
 
 function cellar(ctx, state, random) {
   masonry(ctx, random, true);
-  hatch(ctx, 33, 137, 58, 139);
+  hatch(ctx, 33, 137, 58, 139, false);
   for (let y = 145; y < 283; y += 17) line(ctx, '#ae8060', 3, [42, y], [81, y]);
   line(ctx, '#241f24', 34, [186, 250], [186, 138], [364, 138], [364, 212], [528, 212], [528, 259]);
   line(ctx, '#8e5c46', 25, [186, 246], [186, 138], [364, 138], [364, 212], [528, 212], [528, 259]);
@@ -192,18 +195,22 @@ function cellar(ctx, state, random) {
   machine(ctx, 466, 256, 92, 51, '#38645d');
   wheel(ctx, 514, 252, 16, '#b0a073');
   machine(ctx, 609, 230, 122, 65, '#614b3c');
-  line(ctx, '#d4b297', 3, [622, 230], [652, 226], [671, 226]);
+  if (!state.flags.blank) shape(ctx, '#b8c5c5', [[622, 227], [661, 223], [672, 226], [669, 230], [625, 233]], '#e2c59d');
   planks(ctx, random, 297);
   shape(ctx, '#20282b', [[596, 294], [676, 288], [700, 312], [589, 323]], '#a68263');
   for (let x = 601; x < 687; x += 8) line(ctx, '#a17c60', 2, [x, 295], [x - 2, 320 - (x - 601) / 13]);
-  if (state.flags.flooded) {
-    rect(ctx, 0, 278, 768, 65, '#12686bb7');
-    line(ctx, '#91d5c5aa', 1, [0, 279], [189, 276], [317, 280], [602, 277], [768, 280]);
-    for (let i = 0; i < 140; i++) {
-      const x = random() * 768;
-      const y = 280 + random() * 60;
-      line(ctx, i % 5 ? '#8cddd352' : '#eca9717e', 0.7 + random() * 1.1, [x, y], [x + random() * 47, y]);
-    }
+}
+
+export function paintFloodwater(ctx, state) {
+  if (state.scene !== 'cellar' || !state.flags.flooded) return;
+  const random = seededRandom(state.seed + 4);
+  const surface = [[0, 279], [189, 276], [317, 280], [602, 277], [768, 280]];
+  shape(ctx, '#12686bb7', [...surface, [768, 343], [0, 343]]);
+  line(ctx, '#91d5c5aa', 1, ...surface);
+  for (let i = 0; i < 140; i++) {
+    const x = random() * 768;
+    const y = 280 + random() * 60;
+    line(ctx, i % 5 ? '#8cddd352' : '#eca9717e', 0.7 + random() * 1.1, [x, y], [x + random() * 47, y]);
   }
 }
 

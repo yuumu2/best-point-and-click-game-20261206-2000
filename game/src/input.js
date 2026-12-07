@@ -1,10 +1,9 @@
-import { exits, scenes } from './data/scenes.js';
+import { exits, oilAppliances, scenes } from './data/scenes.js';
 import { censusAreas } from './render/census.js';
 import { restartArea } from './render/debrief.js';
 import { itemAreas, verbs } from './render/hud.js';
 
 const includes = (x, y, area) => x >= area.x && y >= area.y && x < area.x + area.w && y < area.y + area.h;
-const appliances = ['winch', 'firebox', 'strongbox'];
 
 function hotspot(state, x, y) {
   return scenes[state.scene].spots.find(([id, , left, top, w, h]) => {
@@ -29,7 +28,7 @@ export function bindInput(canvas, getState, dispatch, hover) {
     const state = getState();
     const [x, y] = point(event);
     target = state.board ? null : hotspot(state, x, y);
-    const active = state.board === 'census' ? censusAreas(state).some(area => includes(x, y, area)) :
+    const active = state.board === 'census' ? censusAreas(state).some(area => area.enabled !== false && includes(x, y, area)) :
       state.board === 'debrief' ? includes(x, y, restartArea) :
         target || y < 60 && x > 273 && x < 644 || y >= 416 && y < 444;
     canvas.style.cursor = active ? 'pointer' : 'default';
@@ -48,7 +47,7 @@ export function bindInput(canvas, getState, dispatch, hover) {
     }
     if (state.board === 'census') {
       const entry = censusAreas(state).find(area => includes(x, y, area));
-      if (entry) dispatch(...entry.action);
+      if (entry && entry.enabled !== false) dispatch(...entry.action);
       else if (y >= 412 && y <= 447 && x < 212) cycle(state);
       return;
     }
@@ -68,7 +67,7 @@ export function bindInput(canvas, getState, dispatch, hover) {
     const state = getState();
     if (state.board) return;
     const id = hotspot(state, ...point(event));
-    if (appliances.includes(id)) dispatch('USE', 'oil', id);
+    if (oilAppliances.includes(id)) dispatch('USE', 'oil', id);
     else cycle(state);
   });
   window.addEventListener('keydown', event => {
@@ -81,7 +80,7 @@ export function bindInput(canvas, getState, dispatch, hover) {
     }
     if (key === 'c' || (key === 'escape' && state.board)) return dispatch('board', state.board ? 'close' : 'open');
     if (key === 'r') return cycle(state);
-    if (key === 'o' && !state.board && appliances.includes(target)) return dispatch('USE', 'oil', target);
+    if (key === 'o' && !state.board && oilAppliances.includes(target)) return dispatch('USE', 'oil', target);
     const index = '1234'.indexOf(key);
     if (index >= 0 && key.length === 1 && !state.board) dispatch('select', verbs[index]);
   });

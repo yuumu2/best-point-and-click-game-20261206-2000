@@ -1,7 +1,7 @@
 export const suspects = [
   { id: 'pike', name: 'Pike', role: 'BOSUN', color: '#a6a980' },
   { id: 'orla', name: 'Orla', role: 'DIVER', color: '#c38a44' },
-  { id: 'vane', name: 'Vane', role: 'CUSTOMS OFFICER', color: '#ae6462' },
+  { id: 'vane', name: 'Vane', role: 'CUSTOMS OFFICER', color: '#f2887e' },
 ];
 
 export function dialogue(state, character) {

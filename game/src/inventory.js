@@ -12,7 +12,7 @@ export function selectItem(state, item) {
   if (!state.inventory.includes(item)) return;
   const pair = [state.item, item];
   const recipes = [
-    ['Emery File', 'Iron Clapper-Blank', 'Fitted Clapper', 'clapper'],
+    ['Emery File', 'Clapper-Blank', 'Fitted Clapper', 'clapper'],
     ['Watch-Wrench', 'Tallow Grease', 'Lubed Wrench'],
   ];
   for (const [tool, material, product, puzzle] of recipes) {

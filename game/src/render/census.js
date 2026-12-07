@@ -1,5 +1,6 @@
 import { suspects } from '../data/characters.js';
 import { reefThreat } from '../data/fleet.js';
+import { arithmetic } from '../score.js';
 import { button, drawRule, waveform } from './hud.js';
 import { colors, ellipse, label, line, rect, shape } from './palette.js';
 
@@ -31,7 +32,8 @@ export function censusAreas(state) {
   state.ships.forEach((ship, index) => {
     const x = 27 + index * 242;
     if (ship.status === 'drift') {
-      areas.push({ x: x + 9, y: 182, w: 102, h: 27, action: ['guide', ship.id], text: 'ECHO: GUIDE' });
+      areas.push({ x: x + 9, y: 182, w: 102, h: 27, action: ['guide', ship.id], text: 'ECHO: GUIDE',
+        enabled: state.echo === ship.echo });
       areas.push({ x: x + 116, y: 182, w: 100, h: 27, action: ['hold', ship.id], text: '1 OIL: HOLD' });
     }
   });
@@ -41,8 +43,26 @@ export function censusAreas(state) {
   return areas;
 }
 
+function suspectBust(ctx, x, y, suspect) {
+  const { id, color } = suspect;
+  ellipse(ctx, x, y, 16, 16, '#172a32', color);
+  shape(ctx, color, [[x - 11, y + 10], [x - 8, y + 4], [x - 3, y + 2],
+    [x + 4, y + 2], [x + 9, y + 5], [x + 12, y + 10]]);
+  ellipse(ctx, x, y - 3, 5, 7, color);
+  if (id === 'pike') {
+    shape(ctx, color, [[x - 7, y - 6], [x - 5, y - 11], [x + 4, y - 11], [x + 8, y - 6]]);
+  } else if (id === 'vane') {
+    shape(ctx, color, [[x - 7, y - 6], [x - 8, y - 10], [x + 6, y - 11], [x + 9, y - 7]]);
+    shape(ctx, '#172a32', [[x - 4, y + 4], [x + 4, y + 4], [x, y + 9]]);
+  } else {
+    line(ctx, color, 3, [x - 4, y - 5], [x - 7, y + 1], [x - 8, y + 6]);
+    line(ctx, '#172a32', 1, [x - 4, y + 5], [x, y + 8], [x + 4, y + 5]);
+  }
+}
+
 export function drawCensus(ctx, state) {
   boardPaper(ctx, 'Harbor Census & Suspect Dossier', `TIDE ${state.tide}/12  •  OIL ${state.oil}/6`);
+  label(ctx, arithmetic(state), 208, 64, { size: 11, color: colors.paper });
   state.ships.forEach((ship, index) => {
     const x = 27 + index * 242;
     const status = ship.status === 'safe' ? 'SAFE +150' : ship.status === 'wreck' ? 'SHIP WRECKED −150' :
@@ -51,10 +71,16 @@ export function drawCensus(ctx, state) {
     rect(ctx, x, 81, 226, 142, '#223841', '#7c7762');
     shipMark(ctx, x + 196, 111, index, tint);
     label(ctx, ship.name, x + 11, 108, { face: 'Georgia', size: 19 });
-    label(ctx, ship.type, x + 12, 125, { color: colors.faded, size: 9 });
+    label(ctx, ship.type, x + 12, 125, { color: colors.faded, size: 11 });
     label(ctx, status, x + 11, 150, { color: tint, size: 17 });
-    if (ship.status === 'drift') label(ctx, ship.hold ? `HELD • ${ship.hold} turn remaining` : ship.echo, x + 12, 167,
-      { color: colors.faded, size: 10 });
+    if (ship.status === 'drift') {
+      ctx.beginPath();
+      ctx.roundRect(x + 9, 156, 133, 19, 6);
+      ctx.fillStyle = '#f7ce74';
+      ctx.fill();
+      label(ctx, ship.echo, x + 75.5, 170, { align: 'center', color: '#25271f', size: 12 });
+      if (ship.hold) label(ctx, `HELD · ${ship.hold}`, x + 151, 170, { color: colors.teal, size: 11 });
+    }
   });
   label(ctx, 'SUSPECT DOSSIER', 28, 250, { color: colors.brass, size: 12 });
   line(ctx, '#8c7858', 1, [163, 246], [742, 246]);
@@ -67,19 +93,22 @@ export function drawCensus(ctx, state) {
       vane: `${vaneCount} ${vaneCount === 1 ? 'CLUE' : 'CLUES'}`,
     }[suspect.id];
     rect(ctx, x, 259, 226, 151, '#223841', '#7c7762');
-    ellipse(ctx, x + 194, 285, 13, 13, '#1b2d33', suspect.color);
-    label(ctx, suspect.name[0], x + 194, 291, { align: 'center', face: 'Georgia', size: 16, color: suspect.color });
+    suspectBust(ctx, x + 194, 285, suspect);
     label(ctx, suspect.name, x + 11, 286, { face: 'Georgia', size: 20 });
     label(ctx, `${suspect.role}  /  ${status}`, x + 11, 308, { color: suspect.color, size: 11 });
     const evidence = {
-      pike: state.clues.has('alibi') ? 'Orla places him on the water.' : 'Talk to Orla about the cut.',
+      pike: state.clues.has('alibi') ? 'Orla vouches for him.' : 'Talk to Orla about the cut.',
       orla: state.flags.helmet ? 'Helmet repaired.' : 'Helmet ring needs a wrench.',
       vane: state.clues.has('order') ? 'Signed order found in his box.' :
         state.clues.has('blade') ? 'Blade stamped C.V.' : 'Check the bell for tool marks.',
     }[suspect.id];
-    label(ctx, evidence, x + 11, 333, { color: colors.faded, size: 11 });
+    label(ctx, evidence, x + 11, 333, { color: '#e8dec5', size: 13, max: 204 });
+    if (suspect.id === 'orla' && state.clues.has('alibi')) {
+      label(ctx, '“Pike was with me.”', x + 11, 352, { color: '#e8dec5', size: 13, face: 'Georgia' });
+    }
   });
-  for (const area of censusAreas(state)) button(ctx, area.text, area.x, area.y, area.w, area.h);
+  for (const area of censusAreas(state)) button(ctx, area.text, area.x, area.y, area.w, area.h,
+    area.action[0] === 'guide' && area.enabled, area.enabled);
   waveform(ctx, 29, 430, state.echo);
   label(ctx, state.echo ?? 'RECORDER EMPTY', 66, 434, { color: colors.brass, size: 11 });
   if (state.speaker === 'CENSUS' || state.speaker === 'DOSSIER') {

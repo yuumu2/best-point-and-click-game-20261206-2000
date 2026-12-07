@@ -2,7 +2,7 @@ export const scenes = {
   deck: {
     name: 'Bellhouse Deck', detail: 'OUTER REEF',
     spots: [
-      ['bell', 'Fog bell', 305, 115, 129, 105, true],
+      ['bell', 'Fog bell', 305, 115, 129, 95, true],
       ['gull', 'Signal locker', 54, 233, 124, 82, true],
       ['winch', 'Frozen winch', 480, 249, 117, 71, true],
       ['horn', 'Fog-Horn Console', 341, 255, 119, 64],
@@ -38,3 +38,4 @@ export const scenes = {
 };
 
 export const exits = ['deck', 'waiting', 'cellar'];
+export const oilAppliances = ['winch', 'firebox', 'strongbox'];

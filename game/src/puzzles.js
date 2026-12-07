@@ -38,9 +38,9 @@ function use(state, target, option) {
   const { flags, item } = state;
   const wrench = item === 'Watch-Wrench' || item === 'Lubed Wrench';
   if (target === 'bench' && !flags.blank) {
-    addItem(state, 'Iron Clapper-Blank');
+    addItem(state, 'Clapper-Blank');
     flags.blank = true;
-    return 'You take the Iron Clapper-Blank. File it to fit the bell.';
+    return 'You take the Clapper-Blank. File it to fit the bell.';
   }
   if (target === 'grate' && flags.pumped && !state.clues.has('blade')) {
     addItem(state, 'Saw-Blade C.V.');
@@ -215,7 +215,7 @@ export function replay(seed, startingOil = 6) {
     [['ECHO', 'horn']],
     [['walk', 'cellar'], ['USE', 'bench'], ['ECHO', 'valve'], ['LOOK', 'grate']],
     [['walk', 'deck'], ['ECHO', 'gull']],
-    [['item', 'Emery File'], ['item', 'Iron Clapper-Blank'], ['item', 'Watch-Wrench'], ['item', 'Tallow Grease']],
+    [['item', 'Emery File'], ['item', 'Clapper-Blank'], ['item', 'Watch-Wrench'], ['item', 'Tallow Grease']],
     [['walk', 'cellar'], ['USE', 'pump'], ['USE', 'grate']],
     [['walk', 'deck'], ['item', 'Fitted Clapper'], ['USE', 'winch']],
     [['ECHO', 'bell']],
